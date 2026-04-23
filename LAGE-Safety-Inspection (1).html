@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>
+/* ── OFFLINE FONT STACK ─────────────────────────────
+   Oswald substitute: uses condensed/narrow system fonts
+   Source Sans 3 substitute: clean system sans-serif
+   No external requests. Works 100% offline.
+──────────────────────────────────────────────────── */
+@font-face {
+  font-family: "Oswald";
+  font-weight: 400 700;
+  src: local("Arial Narrow Bold"), local("Arial Narrow"), local("Impact"),
+       local("Franklin Gothic Medium"), local("Helvetica Neue Condensed Bold"),
+       local("DejaVu Sans Condensed Bold"), local("Liberation Sans Bold"),
+       local("sans-serif-condensed");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 400 600;
+  src: local("Helvetica Neue"), local("Helvetica"), local("Arial"),
+       local("Liberation Sans"), local("DejaVu Sans"), local("sans-serif");
+  font-display: swap;
+}
+</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Safety Inspection — Live Action General Engineering</title>
+<style>
+:root{--red:#C0272D;--red-dark:#921E23;--navy:#12192A;--navy-mid:#1A2540;--navy-lt:#222E4A;--border:#2A3A5C;--border-lt:#374D75;--text:#E8EDF5;--muted:#7A92B0;--pass:#22C55E;--fail:#EF4444;--na:#6B7280;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Source Sans 3",sans-serif;background:var(--navy);color:var(--text);min-height:100vh;padding-bottom:72px;}
+
+/* HEADER */
+.header{background:#0D1320;border-bottom:4px solid var(--red);position:sticky;top:0;z-index:100;box-shadow:0 4px 24px rgba(0,0,0,0.6);}
+.header-inner{display:flex;align-items:stretch;min-height:72px;}
+.header-logo{background:#fff;display:flex;align-items:center;justify-content:center;padding:10px 20px;border-right:4px solid var(--red);flex-shrink:0;}
+.header-logo img{height:48px;width:auto;display:block;}
+.header-center{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 18px;border-right:1px solid var(--border);}
+.header-center h1{font-family:"Oswald",sans-serif;font-weight:700;font-size:20px;letter-spacing:1.5px;text-transform:uppercase;color:#fff;line-height:1.1;}
+.header-center .sub{font-size:11px;color:var(--muted);letter-spacing:0.8px;margin-top:4px;text-transform:uppercase;}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:10px 16px;gap:4px;flex-shrink:0;min-width:160px;}
+.live-date{font-family:"Oswald",sans-serif;font-size:14px;font-weight:500;color:#fff;}
+.live-time{font-family:"Oswald",sans-serif;font-size:12px;color:var(--muted);}
+.weather-badge{display:flex;align-items:center;gap:6px;background:rgba(192,39,45,0.15);border:1px solid rgba(192,39,45,0.4);padding:4px 10px;border-radius:3px;font-size:12px;color:#F87171;font-weight:600;white-space:nowrap;}
+.weather-loading{animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+
+/* PROGRESS */
+.progress-wrap{background:#0D1320;padding:8px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);}
+.progress-bar-outer{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--red-dark),var(--red));border-radius:3px;width:0%;transition:width 0.35s ease;}
+.progress-label{font-family:"Oswald",sans-serif;font-size:13px;font-weight:600;color:var(--red);white-space:nowrap;min-width:64px;text-align:right;}
+
+/* CONTAINER */
+.container{max-width:860px;margin:0 auto;padding:20px 14px;}
+
+/* SITE INFO */
+.site-info{background:var(--navy-mid);border:1px solid var(--border);border-top:4px solid var(--red);padding:16px;margin-bottom:18px;border-radius:3px;}
+.section-label{font-family:"Oswald",sans-serif;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--red);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.section-label::after{content:"";flex:1;height:1px;background:var(--border);}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:500px){.info-grid{grid-template-columns:1fr;}}
+.field-group{display:flex;flex-direction:column;gap:5px;}
+.field-group.full{grid-column:1/-1;}
+.field-group label{font-size:10px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);}
+.field-group input,.field-group select,.field-group textarea{background:var(--navy-lt);border:1px solid var(--border);color:var(--text);font-family:"Source Sans 3",sans-serif;font-size:14px;padding:9px 12px;outline:none;transition:border-color 0.2s;border-radius:3px;width:100%;}
+.field-group input:focus,.field-group select:focus,.field-group textarea:focus{border-color:var(--red);}
+.field-group select option{background:var(--navy-lt);}
+.field-group textarea{resize:vertical;min-height:66px;}
+.field-group input[readonly]{color:#60A5FA;cursor:default;}
+.weather-status{font-size:11px;color:var(--muted);margin-top:3px;}
+.weather-status.ok{color:var(--pass);}
+.weather-status.err{color:var(--fail);}
+.heat-alert{display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.45);border-radius:3px;padding:10px 12px;font-size:12px;color:#FCA5A5;font-weight:600;margin-top:8px;align-items:flex-start;gap:8px;}
+.heat-alert.show{display:flex;}
+
+/* SECTION CARD */
+.section-card{background:var(--navy-mid);border:1px solid var(--border);margin-bottom:14px;overflow:hidden;border-radius:3px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;user-select:none;border-bottom:1px solid var(--border);transition:background 0.15s;gap:10px;}
+.section-header:hover{background:var(--navy-lt);}
+.section-header-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+.section-num{background:var(--red);color:#fff;font-family:"Oswald",sans-serif;font-weight:700;font-size:13px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:2px;}
+.section-title{font-family:"Oswald",sans-serif;font-size:15px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:#fff;}
+.section-ref{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:0.3px;}
+.section-status{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.status-pill{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:3px 8px;border-radius:2px;display:none;}
+.status-pill.show{display:block;}
+.status-pill.ok{background:rgba(34,197,94,0.12);color:var(--pass);border:1px solid rgba(34,197,94,0.25);}
+.status-pill.issues{background:rgba(239,68,68,0.12);color:var(--fail);border:1px solid rgba(239,68,68,0.25);}
+.status-pill.partial{background:rgba(192,39,45,0.12);color:#F87171;border:1px solid rgba(192,39,45,0.3);}
+.chevron{color:var(--muted);font-size:12px;transition:transform 0.2s;}
+.section-card.open .chevron{transform:rotate(180deg);}
+.section-body{display:none;}
+.section-card.open .section-body{display:block;}
+
+/* CHECK ITEM */
+.check-item{border-bottom:1px solid var(--border);padding:12px 16px;transition:background 0.1s;}
+.check-item:last-child{border-bottom:none;}
+.check-item:hover{background:rgba(255,255,255,0.015);}
+.check-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px;}
+.check-label{font-size:13px;font-weight:500;color:var(--text);line-height:1.45;flex:1;}
+.check-ref{font-size:10px;color:var(--muted);margin-top:3px;}
+.toggle-group{display:flex;gap:3px;flex-shrink:0;}
+.toggle-btn{border:1px solid var(--border);cursor:pointer;font-family:"Oswald",sans-serif;font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;padding:5px 11px;border-radius:2px;transition:all 0.15s;background:var(--navy-lt);color:var(--muted);}
+.toggle-btn.pass-btn.active{background:var(--pass);color:#000;border-color:var(--pass);}
+.toggle-btn.fail-btn.active{background:var(--fail);color:#fff;border-color:var(--fail);}
+.toggle-btn.na-btn.active{background:var(--na);color:#fff;border-color:var(--na);}
+.check-bottom{display:none;flex-direction:column;gap:8px;margin-top:8px;}
+.check-bottom.visible{display:flex;}
+.check-note{background:var(--navy-lt);border:1px solid var(--border);color:var(--text);font-family:"Source Sans 3",sans-serif;font-size:13px;padding:8px 10px;outline:none;resize:vertical;min-height:58px;width:100%;border-radius:3px;}
+.check-note:focus{border-color:var(--red);}
+.check-note.required-note{border-color:var(--fail);}
+
+/* PHOTO */
+.photo-area{display:flex;flex-direction:column;gap:8px;}
+.photo-label-btn{display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--navy-lt);border:1px dashed var(--border-lt);padding:8px 12px;border-radius:3px;transition:all 0.2s;font-size:12px;color:var(--muted);font-weight:500;}
+.photo-label-btn:hover{border-color:var(--red);color:var(--red);}
+.photo-input{display:none;}
+.photo-previews{display:flex;flex-wrap:wrap;gap:8px;}
+.photo-thumb{position:relative;width:72px;height:72px;border-radius:3px;overflow:hidden;border:2px solid var(--border-lt);}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;}
+.photo-remove{position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.8);color:var(--fail);border:none;cursor:pointer;font-size:13px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:bold;}
+
+/* ── EQUIPMENT AUDIT CARDS ── */
+.audit-card{background:var(--navy-lt);border:1px solid var(--border-lt);border-radius:3px;margin:12px 16px;overflow:hidden;}
+.audit-card-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(192,39,45,0.08);border-bottom:1px solid var(--border);}
+.audit-card-title{font-family:"Oswald",sans-serif;font-size:13px;font-weight:600;color:#fff;letter-spacing:0.5px;}
+.audit-card-meta{font-size:11px;color:var(--muted);}
+.audit-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.audit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:560px){.audit-grid{grid-template-columns:1fr;}}
+.audit-grid.three{grid-template-columns:1fr 1fr 1fr;}
+@media(max-width:600px){.audit-grid.three{grid-template-columns:1fr 1fr;}}
+.audit-field{display:flex;flex-direction:column;gap:4px;}
+.audit-field.full{grid-column:1/-1;}
+.audit-field label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.audit-field input,.audit-field select,.audit-field textarea{background:var(--navy);border:1px solid var(--border);color:var(--text);font-family:"Source Sans 3",sans-serif;font-size:13px;padding:7px 10px;outline:none;border-radius:3px;width:100%;}
+.audit-field input:focus,.audit-field select:focus,.audit-field textarea:focus{border-color:var(--red);}
+.audit-field select option{background:var(--navy-lt);}
+.audit-field textarea{resize:vertical;min-height:60px;}
+
+/* Equipment inspection checklist inside audit */
+.equip-checks{margin-top:8px;border-top:1px solid var(--border);padding-top:10px;}
+.equip-checks-title{font-family:"Oswald",sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.equip-check-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(42,58,92,0.5);gap:8px;}
+.equip-check-row:last-child{border-bottom:none;}
+.equip-check-label{font-size:12px;color:var(--text);flex:1;line-height:1.35;}
+.mini-toggles{display:flex;gap:3px;flex-shrink:0;}
+.mini-btn{border:1px solid var(--border);cursor:pointer;font-family:"Oswald",sans-serif;font-size:10px;font-weight:600;padding:3px 8px;border-radius:2px;background:var(--navy);color:var(--muted);transition:all 0.15s;}
+.mini-btn.pass.active{background:var(--pass);color:#000;border-color:var(--pass);}
+.mini-btn.fail.active{background:var(--fail);color:#fff;border-color:var(--fail);}
+.mini-btn.na.active{background:var(--na);color:#fff;border-color:var(--na);}
+
+/* Maintenance flag */
+.maint-flag{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:3px;padding:8px 10px;margin-top:6px;}
+.maint-flag label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#F87171;display:block;margin-bottom:5px;}
+.maint-flag textarea{background:var(--navy);border:1px solid rgba(239,68,68,0.35);color:var(--text);font-family:"Source Sans 3",sans-serif;font-size:12px;padding:7px 10px;outline:none;resize:vertical;min-height:54px;width:100%;border-radius:3px;}
+.maint-flag textarea:focus{border-color:var(--fail);}
+
+/* Pass/Fail overall badge */
+.overall-badge{display:flex;align-items:center;gap:6px;}
+.badge-pass{background:rgba(34,197,94,0.15);color:var(--pass);border:1px solid rgba(34,197,94,0.3);font-size:11px;font-weight:700;font-family:"Oswald",sans-serif;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase;}
+.badge-fail{background:rgba(239,68,68,0.15);color:var(--fail);border:1px solid rgba(239,68,68,0.3);font-size:11px;font-weight:700;font-family:"Oswald",sans-serif;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase;}
+
+/* ADD RECORD BUTTON */
+.add-record-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 16px;padding:10px;background:none;border:1px dashed var(--border-lt);color:var(--muted);font-family:"Source Sans 3",sans-serif;font-size:13px;cursor:pointer;width:calc(100% - 32px);border-radius:3px;transition:all 0.15s;}
+.add-record-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* PPE PERSON CARDS */
+.person-card{background:var(--navy-lt);border:1px solid var(--border-lt);border-radius:3px;margin:10px 16px;overflow:hidden;}
+.person-card-header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgba(192,39,45,0.06);border-bottom:1px solid var(--border);}
+.person-num{background:var(--red);color:#fff;font-family:"Oswald",sans-serif;font-size:11px;font-weight:700;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:2px;flex-shrink:0;}
+.person-name-display{font-family:"Oswald",sans-serif;font-size:13px;color:#fff;flex:1;margin-left:8px;}
+.remove-card-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 4px;}
+.remove-card-btn:hover{color:var(--fail);}
+.person-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.person-ppe-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+@media(max-width:500px){.person-ppe-checks{grid-template-columns:1fr;}}
+.ppe-item{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:var(--navy);border:1px solid var(--border);border-radius:3px;}
+.ppe-item-label{font-size:12px;color:var(--text);}
+.ppe-result-toggle{display:flex;gap:2px;}
+.ppe-btn{border:1px solid var(--border);cursor:pointer;font-size:10px;font-weight:700;padding:2px 7px;border-radius:2px;background:var(--navy-lt);color:var(--muted);font-family:"Oswald",sans-serif;transition:all 0.12s;}
+.ppe-btn.ok.active{background:var(--pass);color:#000;border-color:var(--pass);}
+.ppe-btn.no.active{background:var(--fail);color:#fff;border-color:var(--fail);}
+
+/* PPE SECTION TABS */
+.ppe-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:0;}
+.ppe-tab{font-family:"Oswald",sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:10px 18px;cursor:pointer;border:none;background:none;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.15s;}
+.ppe-tab:hover{color:var(--text);}
+.ppe-tab.active{color:#fff;border-bottom-color:var(--red);}
+.ppe-tab-panel{display:none;}
+.ppe-tab-panel.active{display:block;}
+
+/* PPE DISTRIBUTION */
+.distrib-card{background:var(--navy-lt);border:1px solid var(--border-lt);border-radius:3px;margin:10px 16px;overflow:hidden;}
+.distrib-card-header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgba(192,39,45,0.06);border-bottom:1px solid var(--border);}
+.distrib-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.ppe-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+@media(max-width:500px){.ppe-type-grid{grid-template-columns:1fr;}}
+.ppe-type-item{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--navy);border:1px solid var(--border);border-radius:3px;gap:8px;}
+.ppe-type-label{font-size:12px;color:var(--text);flex:1;}
+.ppe-qty-input{background:var(--navy-lt);border:1px solid var(--border);color:var(--text);font-family:"Source Sans 3",sans-serif;font-size:12px;padding:3px 7px;outline:none;border-radius:3px;width:52px;text-align:center;}
+.ppe-qty-input:focus{border-color:var(--red);}
+.distrib-summary-bar{background:rgba(192,39,45,0.07);border:1px solid rgba(192,39,45,0.2);border-radius:3px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+.distrib-summary-bar strong{color:#fff;}
+.distrib-total-badge{background:var(--red);color:#fff;font-family:"Oswald",sans-serif;font-size:12px;font-weight:700;padding:2px 10px;border-radius:2px;}
+
+/* HOUSEKEEPING AREA CARDS */
+.area-card{background:var(--navy-lt);border:1px solid var(--border-lt);border-radius:3px;margin:10px 16px;overflow:hidden;}
+.area-card-header{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:rgba(192,39,45,0.06);border-bottom:1px solid var(--border);}
+.area-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.hk-check-grid{display:flex;flex-direction:column;gap:4px;}
+.hk-row{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--navy);border:1px solid var(--border);border-radius:3px;}
+.hk-row-label{font-size:12px;color:var(--text);flex:1;}
+
+/* SIGNATURE */
+.sig-wrap{background:var(--navy-lt);border:1px solid var(--border);border-radius:3px;overflow:hidden;position:relative;}
+.sig-canvas{display:block;width:100%;height:120px;cursor:crosshair;touch-action:none;}
+.sig-placeholder{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--muted);font-size:13px;pointer-events:none;white-space:nowrap;}
+.sig-clear{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:4px 8px;text-decoration:underline;}
+.sig-clear:hover{color:var(--fail);}
+
+/* SUBMIT BAR */
+.submit-bar{position:fixed;bottom:0;left:0;right:0;background:#0D1320;border-top:3px solid var(--red);padding:11px 18px;display:flex;gap:10px;align-items:center;z-index:200;box-shadow:0 -4px 20px rgba(0,0,0,0.6);}
+.submit-summary{flex:1;font-size:12px;color:var(--muted);line-height:1.4;}
+.submit-summary strong{color:#fff;}
+.btn-print{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;font-family:"Oswald",sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:9px 16px;cursor:pointer;border-radius:3px;transition:all 0.15s;}
+.btn-print:hover{background:rgba(255,255,255,0.15);}
+.btn-submit{background:var(--red);border:none;color:#fff;font-family:"Oswald",sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:10px 22px;cursor:pointer;border-radius:3px;transition:all 0.15s;}
+.btn-submit:hover{background:var(--red-dark);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--navy-mid);border:2px solid var(--red);max-width:420px;width:100%;padding:28px 24px;text-align:center;border-radius:4px;}
+.modal-logo{background:#fff;display:inline-block;padding:10px 18px;border-radius:3px;margin-bottom:16px;}
+.modal-logo img{height:36px;}
+.modal-icon{font-size:40px;margin-bottom:10px;}
+.modal h3{font-family:"Oswald",sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;color:var(--red);margin-bottom:10px;}
+.modal p{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:20px;}
+.modal-actions{display:flex;gap:10px;justify-content:center;}
+.modal-btn{font-family:"Oswald",sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:10px 22px;cursor:pointer;border-radius:3px;border:none;}
+.modal-btn.primary{background:var(--red);color:#fff;}
+.modal-btn.secondary{background:var(--navy-lt);color:var(--text);border:1px solid var(--border);}
+
+@media print{
+  body{background:#fff;color:#000;font-size:11px;}
+  .submit-bar,.progress-wrap{display:none!important;}
+  .header{position:static;background:#0D1320!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .section-card{break-inside:avoid;border:1px solid #ccc;background:#fff!important;}
+  .section-body{display:block!important;}
+  .check-bottom{display:flex!important;}
+  .audit-card,.person-card,.area-card{background:#f9f9f9!important;border:1px solid #ddd;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVgAAADICAYAAACtffm3AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyVpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDYuMC1jMDA2IDc5LjE2NDY0OCwgMjAyMS8wMS8xMi0xNTo1MjoyOSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDIyLjIgKE1hY2ludG9zaCkiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6Mjg3MkUxRTQ2OEQ3MTFFQkFFQTVFMzA2RjUzODM4OTkiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6Mjg3MkUxRTU2OEQ3MTFFQkFFQTVFMzA2RjUzODM4OTkiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDoyODcyRTFFMjY4RDcxMUVCQUVBNUUzMDZGNTM4Mzg5OSIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDoyODcyRTFFMzY4RDcxMUVCQUVBNUUzMDZGNTM4Mzg5OSIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PjsrblgAAEtwSURBVHja7F0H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" alt="Live Action General Engineering">
+    </div>
+    <div class="header-center">
+      <h1>Daily Safety Inspection</h1>
+      <div class="sub">Civil &amp; Utility-Scale Solar Construction — OSHA / Cal-OSHA</div>
+    </div>
+    <div class="header-right">
+      <div class="live-date" id="liveDate"></div>
+      <div class="live-time" id="liveTime"></div>
+      <div class="weather-badge" id="weatherBadge">
+        <span>⟳</span><span class="weather-loading" id="wBadgeTxt">Locating…</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+  <div class="progress-label" id="progressLabel">0 / 0</div>
+</div>
+
+<div class="container">
+
+  <!-- SITE INFO -->
+  <div class="site-info">
+    <div class="section-label">Site &amp; Inspector Information</div>
+    <div class="info-grid">
+      <div class="field-group"><label>Inspector Name</label><input type="text" id="inspector" placeholder="Full name" required></div>
+      <div class="field-group"><label>Title / Role</label><input type="text" id="insp-title" placeholder="Safety Tech / Foreman"></div>
+      <div class="field-group"><label>Project / Site Name</label><input type="text" id="project" placeholder="Project name"></div>
+      <div class="field-group"><label>Date</label><input type="date" id="insp-date"></div>
+      <div class="field-group"><label>Shift Start Time</label><input type="time" id="shift-start"></div>
+      <div class="field-group"><label>Active Crew Size</label><input type="number" id="crew" placeholder="# of workers" min="1"></div>
+      <div class="field-group"><label>General Contractor</label><input type="text" id="gc" placeholder="GC name"></div>
+      <div class="field-group"><label>GPS Location</label><input type="text" id="gps-location" placeholder="Acquiring location…" readonly><div class="weather-status" id="gpsStatus"><span class="weather-loading">Requesting GPS…</span></div></div>
+      <div class="field-group full">
+        <label>Current Weather Conditions <span style="color:var(--red);font-size:9px;letter-spacing:1px"> — AUTO-POPULATED FROM GPS</span></label>
+        <input type="text" id="weather" placeholder="Fetching weather…" readonly>
+        <div class="heat-alert" id="heatAlert">⚠ HIGH HEAT ALERT: Temperature at or above 95°F — Cal/OSHA §3395 high-heat procedures are REQUIRED.</div>
+        <div class="weather-status" id="weatherFieldStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION A: EQUIPMENT AUDITS
+  ══════════════════════════════════════ -->
+  <div class="section-card open" id="sec-equip-audit">
+    <div class="section-header" onclick="toggleSection('sec-equip-audit')">
+      <div class="section-header-left">
+        <div class="section-num">A</div>
+        <div>
+          <div class="section-title">Equipment Audits</div>
+          <div class="section-ref">29 CFR 1926.600–603 | Cal/OSHA T8 CCR §§1590–1601 — Record each piece of equipment inspected throughout the shift</div>
+        </div>
+      </div>
+      <div class="section-status"><span class="status-pill" id="pill-equip-audit"></span><span class="chevron">▼</span></div>
+    </div>
+    <div class="section-body">
+      <div id="equipAuditContainer"></div>
+      <button class="add-record-btn" onclick="addEquipAudit()">+ Add Equipment Audit Record</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STANDARD CHECK SECTIONS
+  ══════════════════════════════════════ -->
+  <div id="sections-container"></div>
+
+  <!-- ══════════════════════════════════════
+       PPE COMPLIANCE — PERSON BY PERSON
+  ══════════════════════════════════════ -->
+  <div class="section-card open" id="sec-ppe">
+    <div class="section-header" onclick="toggleSection('sec-ppe')">
+      <div class="section-header-left">
+        <div class="section-num">P</div>
+        <div>
+          <div class="section-title">PPE Compliance — Personnel Contacts &amp; Distribution</div>
+          <div class="section-ref">OSHA 29 CFR 1926.95–106 | Cal/OSHA T8 CCR §1514 — Record each worker contacted and all PPE issued</div>
+        </div>
+      </div>
+      <div class="section-status"><span class="status-pill" id="pill-ppe"></span><span class="chevron">▼</span></div>
+    </div>
+    <div class="section-body">
+      <!-- TABS -->
+      <div class="ppe-tabs" style="padding:0 16px;margin-bottom:0;" onclick="event.stopPropagation()">
+        <button class="ppe-tab active" onclick="event.stopPropagation();switchPpeTab('contacts',this)">👷 Personnel Contacts</button>
+        <button class="ppe-tab" onclick="event.stopPropagation();switchPpeTab('distribution',this)">📦 PPE Distribution Log</button>
+      </div>
+
+      <!-- CONTACTS PANEL -->
+      <div class="ppe-tab-panel active" id="ppe-panel-contacts" onclick="event.stopPropagation()">
+        <div id="ppeContainer"></div>
+        <button class="add-record-btn" onclick="event.stopPropagation();addPpePerson()">+ Add Personnel Contact</button>
+      </div>
+
+      <!-- DISTRIBUTION PANEL -->
+      <div class="ppe-tab-panel" id="ppe-panel-distribution" onclick="event.stopPropagation()">
+        <div style="padding:10px 16px 0;">
+          <div class="distrib-summary-bar" id="distribSummaryBar">
+            <span>Total PPE items distributed today:</span>
+            <span class="distrib-total-badge" id="distribTotal">0</span>
+            <span style="margin-left:auto;font-size:11px;">29 CFR 1926.95 | Cal/OSHA T8 CCR §1514</span>
+          </div>
+        </div>
+        <div id="distribContainer"></div>
+        <button class="add-record-btn" onclick="event.stopPropagation();addDistribRecord()">+ Add Distribution Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       HOUSEKEEPING — AREA BY AREA
+  ══════════════════════════════════════ -->
+  <div class="section-card open" id="sec-hk">
+    <div class="section-header" onclick="toggleSection('sec-hk')">
+      <div class="section-header-left">
+        <div class="section-num">H</div>
+        <div>
+          <div class="section-title">Housekeeping — Work Area Inspections</div>
+          <div class="section-ref">OSHA 29 CFR 1926.25 | Cal/OSHA T8 CCR §3203 — Record inspections by work area and active task</div>
+        </div>
+      </div>
+      <div class="section-status"><span class="status-pill" id="pill-hk"></span><span class="chevron">▼</span></div>
+    </div>
+    <div class="section-body">
+      <div id="hkContainer"></div>
+      <button class="add-record-btn" onclick="addHkArea()">+ Add Work Area Inspection</button>
+    </div>
+  </div>
+
+  <!-- SIGNATURE -->
+  <div class="section-card open">
+    <div class="section-header" style="cursor:default">
+      <div class="section-header-left">
+        <div class="section-num" style="background:var(--muted)">✎</div>
+        <div>
+          <div class="section-title">Inspector Certification &amp; Signature</div>
+          <div class="section-ref">Cal/OSHA T8 CCR §3203 — Required for project records — minimum 1-year retention</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-body" style="display:block;padding:16px;">
+      <p style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px;">By signing below, I certify this inspection was conducted in accordance with OSHA 29 CFR 1926.20(b) and Cal/OSHA Title 8 requirements. All deficiencies identified have been documented and appropriate corrective actions initiated.</p>
+      <div class="sig-wrap">
+        <canvas class="sig-canvas" id="sigCanvas"></canvas>
+        <div class="sig-placeholder" id="sigPlaceholder">Sign here with finger or stylus</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:5px;"><button class="sig-clear" onclick="clearSig()">Clear signature</button></div>
+      <p style="font-size:10px;color:var(--muted);text-align:center;margin-top:10px;letter-spacing:0.5px;">LIVE ACTION GENERAL ENGINEERING, INC. — CA LIC. #1000057 — OSHA / CAL-OSHA DAILY SAFETY INSPECTION RECORD</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="submit-bar">
+  <div class="submit-summary">
+    <strong id="summary-text">Complete all inspection items to submit</strong><br>
+    <span id="issues-text" style="color:var(--fail);font-size:11px;"></span>
+  </div>
+  <button class="btn-print" onclick="window.print()">⎙ Print</button>
+  <button class="btn-submit" onclick="submitForm()">Submit Report</button>
+</div>
+
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVgAAADICAYAAACtffm3AAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyVpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDYuMC1jMDA2IDc5LjE2NDY0OCwgMjAyMS8wMS8xMi0xNTo1MjoyOSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDIyLjIgKE1hY2ludG9zaCkiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6Mjg3MkUxRTQ2OEQ3MTFFQkFFQTVFMzA2RjUzODM4OTkiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6Mjg3MkUxRTU2OEQ3MTFFQkFFQTVFMzA2RjUzODM4OTkiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDoyODcyRTFFMjY4RDcxMUVCQUVBNUUzMDZGNTM4Mzg5OSIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDoyODcyRTFFMzY4RDcxMUVCQUVBNUUzMDZGNTM4Mzg5OSIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PjsrblgAAEtwSURBVHja7F0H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" alt="Live Action GEI"></div>
+    <div class="modal-icon">✅</div>
+    <h3>Inspection Submitted</h3>
+    <p>Daily safety inspection completed and recorded. Print or save as PDF for project records. Cal/OSHA requires minimum 1-year retention.</p>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="window.print()">Print / Save PDF</button>
+      <button class="modal-btn secondary" onclick="resetForm()">New Inspection</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// EQUIPMENT TYPE DEFINITIONS + CHECK LISTS
+// ════════════════════════════════════════════════════
+const EQUIP_TYPES = {
+  "UTV / Site Vehicle": [
+    "T-CLOC: Tires and wheels inspected",
+    "T-CLOC: Controls and cables functional",
+    "T-CLOC: Lights and electrical operational",
+    "T-CLOC: Oil and fuel levels adequate",
+    "T-CLOC: Chain and chassis inspected",
+    "ROPS / roll bar intact — no deformation",
+    "Seat belts functional for all occupants",
+    "Operator holds valid license + site UTV training",
+    "Cargo within rated capacity and secured",
+    "Reverse alarm and horn operational"
+  ],
+  "Bulldozer": [
+    "ROPS intact — no cracks or missing hardware",
+    "Seat belt operational — worn by operator",
+    "Blade and hydraulic cylinders — no cracks or leaks",
+    "Track tension and pads — no broken links or wear",
+    "Bidirectional horn operational",
+    "Reverse alarm audible above ambient noise",
+    "Cab glass intact — no cracks impairing visibility",
+    "Fluid levels — oil, hydraulic, coolant within spec",
+    "Brakes and steering function verified",
+    "Blade lowered / controls neutral when parked"
+  ],
+  "Scraper": [
+    "ROPS intact — no cracks or missing hardware",
+    "Seat belt operational",
+    "Bowl, apron, ejector — no binding, cracks, or leaks",
+    "Cutting edge and side wings — no cracks, secure",
+    "Push-block and hitch connections intact",
+    "Tire condition and inflation verified — all positions",
+    "Bidirectional horn operational",
+    "Reverse alarm audible above ambient noise",
+    "Fenders in place on all pneumatic wheels",
+    "Braking system — service, secondary, and parking"
+  ],
+  "Tractor / Disc": [
+    "ROPS certified and unmodified",
+    "Seat belt operational — worn by operator",
+    "Three-point hitch and PTO shaft inspected",
+    "PTO guard in place and secured before operation",
+    "Disc blades — no cracks, missing blades, gang bolts torqued",
+    "Disc scrapers adjusted and contacting blades",
+    "Drawbar connection and safety clips verified",
+    "Hydraulic hitch — no drift when raised",
+    "Tire condition and inflation verified",
+    "Horn operational"
+  ],
+  "Compaction Roller": [
+    "ROPS intact",
+    "Seat belt operational",
+    "Drum inspected — no cracks, flat spots, missing pads",
+    "Vibratory system engaged/disengaged at low speed only",
+    "Water spray system — tank level, nozzles clear",
+    "Scrapers contacting drum and adjusted",
+    "Articulation joint pins and locking devices secured",
+    "Bidirectional horn operational",
+    "Reverse alarm audible above ambient noise",
+    "No reversing over open trench or cut edges"
+  ],
+  "Skid Steer": [
+    "Cab restraint bar / door latches fully engaged",
+    "Engine will not start without restraint locked",
+    "Quick-attach coupler fully locked before operation",
+    "Bucket or attachment — no cracks or loose hardware",
+    "Lift arm and cylinder pins — no wear, clips present",
+    "Overhead guard / FOPS intact",
+    "Reverse alarm operational",
+    "Tires / tracks inspected — condition and tension",
+    "Hydraulic hoses — no contact with moving parts",
+    "No personnel under raised lift arms unless blocked"
+  ],
+  "Crane / Pile Driver": [
+    "Pre-shift inspection documented per 1926.1412(d)",
+    "Operator certification current — NCCCO or equivalent",
+    "All rigging: slings, shackles, hooks — ID markings legible",
+    "Load chart in cab — picks within rated capacity",
+    "Swing radius barricaded — no personnel in path",
+    "Qualified signal person assigned",
+    "Overhead power line clearances verified",
+    "Outriggers fully extended on adequate bearing pads",
+    "Ground conditions inspected under outriggers",
+    "No jib attached during pile driving operations",
+    "Exclusion zone established around pile driving",
+    "Wire rope — no kinks, broken wires, or bird-caging",
+    "Pile staging area: piles blocked, no workers under suspended loads"
+  ],
+  "Excavator": [
+    "ROPS intact",
+    "Seat belt operational",
+    "Bucket and teeth — no cracks, pins retained",
+    "Hydraulic cylinders and hoses — no leaks",
+    "Swing and travel brakes functional",
+    "Horn and reverse alarm operational",
+    "Cab glass intact — no visibility obstructions",
+    "Fluid levels within spec",
+    "Track tension and pads inspected",
+    "Swing radius awareness — spotters in place"
+  ],
+  "Water Truck": [
+    "ROPS (if applicable) intact",
+    "Seat belt operational",
+    "Tank — no leaks, hatches secured",
+    "Spray system — nozzles, valves, controls functional",
+    "Tires and brakes — condition verified",
+    "Horn and reverse alarm operational",
+    "Fluid levels within spec",
+    "Haul route inspected for grade and stability"
+  ],
+  "Other Equipment": [
+    "ROPS / safety structures intact",
+    "Seat belt operational — worn by operator",
+    "All safety guards in place",
+    "Horn and reverse alarm operational",
+    "Hydraulic systems — no leaks",
+    "Fluid levels within spec",
+    "Tires / tracks — condition verified",
+    "Cab glass — no cracks impairing visibility",
+    "Brakes and steering verified functional",
+    "Parked safely: attachments lowered, brakes set"
+  ]
+};
+
+const PPE_ITEMS = [
+  "Hard Hat",
+  "Safety Glasses",
+  "Hi-Vis Vest",
+  "Steel-Toe Boots",
+  "Hearing Protection",
+  "Gloves",
+  "Respirator (if req.)",
+  "Fall Protection (if req.)"
+];
+
+const HK_CHECKS = [
+  "Walkways / aisles clear of obstructions",
+  "Trip and slip hazards addressed",
+  "Materials stored and secured",
+  "Waste / debris properly disposed of",
+  "Fire extinguisher accessible and charged",
+  "Emergency egress route clear",
+  "Signage and barricades in place",
+  "Lighting adequate for task"
+];
+
+// ════════════════════════════════════════════════════
+// STANDARD INSPECTION SECTIONS
+// ════════════════════════════════════════════════════
+const sections = [
+  {id:"excavation",num:"1",title:"Excavations & Trenching",ref:"OSHA 29 CFR 1926.651 | Cal/OSHA T8 CCR §§1539–1547",items:[
+    {label:"Competent Person on site and designated for excavation inspection",ref:"1926.651(k)"},
+    {label:"Pre-shift inspection of excavation, adjacent areas, and protective systems completed",ref:"1926.651(k)(1)"},
+    {label:"Cave-in protection in place — sloping, benching, shoring, or trench box",ref:"1926.652"},
+    {label:"No visible cracking, bulging, or seepage along trench walls",ref:"1926.651"},
+    {label:"Ladder/ramp egress within 25 ft. lateral travel in excavations ≥4 ft. deep",ref:"1926.651(c)"},
+    {label:"Atmospheric testing in excavations >4 ft. deep before worker entry",ref:"1926.651(g)"},
+    {label:"Underground utilities located, marked, and verified before digging",ref:"1926.651(b)"},
+    {label:"All excavations, pits, and shafts barricaded or covered when not active",ref:"Cal/OSHA T8 §1541"},
+    {label:"Surface water diversion in place; no water accumulation in trench",ref:"1926.651(h)"},
+    {label:"Hi-vis vests worn by all workers near vehicular/equipment traffic",ref:"1926.651(d)"},
+  ]},
+  {id:"piledriving",num:"2",title:"Pile Driving Operations",ref:"OSHA 29 CFR 1926.603 | Cal/OSHA T8 CCR §§1600–1601",items:[
+    {label:"Pile driving equipment inspected by qualified operator — documented",ref:"1926.603"},
+    {label:"No jib attached during active pile driving operations",ref:"1926.1411(p)"},
+    {label:"Hammer, leads, guides inspected — no cracks or loose connections",ref:"1926.603"},
+    {label:"Exclusion zone established; non-essential personnel cleared",ref:"1926.603"},
+    {label:"Signal person in position; communication protocol established",ref:"1926.1419"},
+    {label:"Pile staging: piles blocked; no workers under suspended loads",ref:"1926.603"},
+  ]},
+  {id:"racking",num:"3",title:"Racking & Structural Hardware",ref:"OSHA 29 CFR 1926 Subpart R | Cal/OSHA T8 CCR §§1710–1712",items:[
+    {label:"Pre-task review: sequence, fall exposure, and pinch points discussed",ref:"1926.752"},
+    {label:"Torque tool calibration verified — specs match engineering requirements",ref:"Site spec"},
+    {label:"Racking components inspected for damage before installation",ref:"1926.251"},
+    {label:"Impalement hazards — exposed posts/rebar capped or guarded",ref:"1926.701"},
+    {label:"Fall protection in place above 6 ft. federal / 7.5 ft. Cal/OSHA",ref:"1926.502 / T8 §1716"},
+    {label:"Staged material secured against displacement or tip-over",ref:"1926.250"},
+    {label:"No workers below active overhead lifting or installation",ref:"1926.502"},
+  ]},
+  {id:"traffic",num:"4",title:"Traffic Control & Site Access",ref:"OSHA 29 CFR 1926.201 | Cal/OSHA T8 CCR §§1597–1599",items:[
+    {label:"Traffic control plan active; flaggers in designated positions",ref:"1926.201"},
+    {label:"Haul roads inspected — washouts, ruts, grade hazards corrected",ref:"1926.601"},
+    {label:"Speed limits posted and enforced throughout site perimeter",ref:"Site plan"},
+    {label:"Worker pathways separated from equipment travel routes",ref:"1926.201"},
+    {label:"Spotters at all blind intersections or limited-visibility zones",ref:"1926.602(a)(9)"},
+  ]},
+  {id:"heatillness",num:"5",title:"Heat Illness Prevention",ref:"Cal/OSHA T8 CCR §3395 — California Specific",items:[
+    {label:"Temperature logged at shift start — high-heat protocol at ≥95°F",ref:"T8 §3395(e)"},
+    {label:"Shade structures available and accessible to all workers",ref:"T8 §3395(d)"},
+    {label:"Potable water available — minimum 1 quart per worker per hour",ref:"T8 §3395(c)"},
+    {label:"Rest periods in shade/cool areas — no pressure to skip",ref:"T8 §3395(d)"},
+    {label:"Workers and supervisors trained on heat illness recognition",ref:"T8 §3395(h)"},
+    {label:"Heat illness emergency action plan on site and accessible",ref:"T8 §3395(f)"},
+  ]},
+  {id:"silica",num:"6",title:"Silica Dust Control",ref:"OSHA 29 CFR 1926.1153 | Cal/OSHA T8 CCR §1532.3",items:[
+    {label:"Written Silica Exposure Control Plan on site and available",ref:"1926.1153(g)"},
+    {label:"Engineering controls in use — wet methods, HEPA, or enclosed cab",ref:"1926.1153(c)"},
+    {label:"Respirators fitted and worn when controls are insufficient",ref:"1926.1153(d)"},
+    {label:"Regulated areas established where required by task/exposure",ref:"1926.1153(e)"},
+    {label:"Designated silica competent person identified on site",ref:"1926.1153"},
+  ]},
+];
+
+// ════════════════════════════════════════════════════
+// RENDER STANDARD SECTIONS
+// ════════════════════════════════════════════════════
+const checkState = {};
+let equipAuditCount = 0, ppeCount = 0, hkCount = 0;
+
+function renderSections(){
+  const c = document.getElementById("sections-container");
+  sections.forEach(sec => {
+    const d = document.createElement("div");
+    d.className = "section-card"; d.id = "sec-"+sec.id;
+    d.innerHTML = `<div class="section-header" onclick="toggleSection('sec-${sec.id}')">
+      <div class="section-header-left">
+        <div class="section-num">${sec.num}</div>
+        <div><div class="section-title">${sec.title}</div><div class="section-ref">${sec.ref}</div></div>
+      </div>
+      <div class="section-status"><span class="status-pill" id="pill-${sec.id}"></span><span class="chevron">▼</span></div>
+    </div>
+    <div class="section-body">${sec.items.map((item,idx)=>renderItem(sec.id,idx,item)).join("")}</div>`;
+    c.appendChild(d);
+  });
+}
+
+function renderItem(sId,idx,item){
+  const k=`${sId}-${idx}`;
+  return `<div class="check-item" id="item-${k}">
+    <div class="check-top">
+      <div><div class="check-label">${item.label}</div><div class="check-ref">${item.ref}</div></div>
+      <div class="toggle-group">
+        <button class="toggle-btn pass-btn" onclick="setCheck('${k}','pass',this)">✓</button>
+        <button class="toggle-btn fail-btn" onclick="setCheck('${k}','fail',this)">✗</button>
+        <button class="toggle-btn na-btn" onclick="setCheck('${k}','na',this)">N/A</button>
+      </div>
+    </div>
+    <div class="check-bottom" id="bottom-${k}">
+      <textarea class="check-note" id="note-${k}" placeholder="Notes / corrective action…"></textarea>
+      <div class="photo-area">
+        <label class="photo-label-btn" for="photo-${k}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Attach Photo(s)
+        </label>
+        <input class="photo-input" type="file" id="photo-${k}" accept="image/*" multiple capture="environment" onchange="handlePhotos('${k}',this)">
+        <div class="photo-previews" id="previews-${k}"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setCheck(k,v,btn){
+  const prev=checkState[k]; checkState[k]=(prev===v)?null:v;
+  document.getElementById("item-"+k).querySelectorAll(".toggle-btn").forEach(b=>b.classList.remove("active"));
+  const bottom=document.getElementById("bottom-"+k);
+  if(checkState[k]){
+    btn.classList.add("active"); bottom.classList.add("visible");
+    const note=document.getElementById("note-"+k);
+    if(checkState[k]==="fail"){note.classList.add("required-note");note.placeholder="⚠ REQUIRED: Describe deficiency and corrective action…";}
+    else{note.classList.remove("required-note");note.placeholder="Notes / corrective action…";}
+  } else { bottom.classList.remove("visible"); }
+  updateProgress(); updatePill(k.split("-")[0]);
+}
+
+// PHOTOS
+const photoStore={};
+function handlePhotos(k,input){
+  if(!photoStore[k])photoStore[k]=[];
+  const c=document.getElementById("previews-"+k);
+  Array.from(input.files).forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{const id=Date.now()+Math.random();photoStore[k].push({id});
+      const t=document.createElement("div");t.className="photo-thumb";t.id="thumb-"+id;
+      t.innerHTML=`<img src="${e.target.result}" alt="photo"><button class="photo-remove" onclick="removePhoto('${k}',${id})">×</button>`;
+      c.appendChild(t);};r.readAsDataURL(f);});input.value="";
+}
+function removePhoto(k,id){const e=document.getElementById("thumb-"+id);if(e)e.remove();}
+
+// ════════════════════════════════════════════════════
+// EQUIPMENT AUDIT
+// ════════════════════════════════════════════════════
+function addEquipAudit(){
+  const id = ++equipAuditCount;
+  const container = document.getElementById("equipAuditContainer");
+  const card = document.createElement("div");
+  card.className = "audit-card"; card.id = "equip-audit-"+id;
+
+  const typeOptions = Object.keys(EQUIP_TYPES).map(t=>`<option value="${t}">${t}</option>`).join("");
+
+  card.innerHTML = `
+    <div class="audit-card-header">
+      <div>
+        <div class="audit-card-title">Equipment Audit #${id}</div>
+        <div class="audit-card-meta" id="ea-meta-${id}">Select equipment type below</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="ea-badge-${id}"></div>
+        <button class="remove-card-btn" onclick="removeCard('equip-audit-${id}')">✕</button>
+      </div>
+    </div>
+    <div class="audit-card-body">
+      <div class="audit-grid three">
+        <div class="audit-field">
+          <label>Equipment Type</label>
+          <select id="ea-type-${id}" onchange="onEquipTypeChange(${id})">
+            <option value="">— Select Type —</option>
+            ${typeOptions}
+          </select>
+        </div>
+        <div class="audit-field">
+          <label>Unit # / ID</label>
+          <input type="text" id="ea-unit-${id}" placeholder="Unit # or ID">
+        </div>
+        <div class="audit-field">
+          <label>Operator Name</label>
+          <input type="text" id="ea-operator-${id}" placeholder="Operator name">
+        </div>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-field">
+          <label>Inspection Time</label>
+          <input type="time" id="ea-time-${id}">
+        </div>
+        <div class="audit-field">
+          <label>Hours / Meter Reading</label>
+          <input type="text" id="ea-hours-${id}" placeholder="e.g. 4,821 hrs">
+        </div>
+      </div>
+
+      <!-- Dynamic checklist renders here -->
+      <div class="equip-checks" id="ea-checks-${id}" style="display:none">
+        <div class="equip-checks-title">Pre-Shift Inspection Checklist</div>
+        <div id="ea-checklist-${id}"></div>
+      </div>
+
+      <!-- Overall result -->
+      <div class="audit-field">
+        <label>Overall Inspection Result</label>
+        <select id="ea-result-${id}" onchange="onEquipResultChange(${id})">
+          <option value="">— Select Result —</option>
+          <option value="pass">✓ Passed — Equipment cleared for operation</option>
+          <option value="conditional">⚠ Conditional — Minor items noted, operation continues</option>
+          <option value="oos">✗ Out of Service — Equipment removed from operation</option>
+        </select>
+      </div>
+
+      <!-- Notes -->
+      <div class="audit-field">
+        <label>General Inspection Notes</label>
+        <textarea id="ea-notes-${id}" placeholder="General observations, conditions, or comments…"></textarea>
+      </div>
+
+      <!-- Maintenance / Repair Flag -->
+      <div class="maint-flag" id="ea-maint-wrap-${id}">
+        <label>⚠ Maintenance / Repair Required — Describe Issues</label>
+        <textarea id="ea-maint-${id}" placeholder="Describe required maintenance or repairs. Note: Out-of-service equipment must be tagged and keys secured until cleared by qualified mechanic."></textarea>
+      </div>
+
+      <!-- Photo -->
+      <div class="photo-area">
+        <label class="photo-label-btn" for="ea-photo-${id}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Attach Equipment Photo(s)
+        </label>
+        <input class="photo-input" type="file" id="ea-photo-${id}" accept="image/*" multiple capture="environment" onchange="handlePhotos('ea-photo-${id}',this)">
+        <div class="photo-previews" id="previews-ea-photo-${id}"></div>
+      </div>
+    </div>`;
+
+  container.appendChild(card);
+
+  // Auto-set time
+  const n=new Date();
+  document.getElementById("ea-time-"+id).value=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+
+  updateEquipAuditPill();
+}
+
+function onEquipTypeChange(id){
+  const type = document.getElementById("ea-type-"+id).value;
+  document.getElementById("ea-meta-"+id).textContent = type || "Select equipment type below";
+  const checksWrap = document.getElementById("ea-checks-"+id);
+  const checklistEl = document.getElementById("ea-checklist-"+id);
+  if(!type){checksWrap.style.display="none"; checklistEl.innerHTML=""; return;}
+  checksWrap.style.display="block";
+  const items = EQUIP_TYPES[type]||[];
+  checklistEl.innerHTML = items.map((item,i)=>`
+    <div class="equip-check-row">
+      <div class="equip-check-label">${item}</div>
+      <div class="mini-toggles">
+        <button class="mini-btn pass" onclick="miniToggle(this,'pass')">✓</button>
+        <button class="mini-btn fail" onclick="miniToggle(this,'fail')">✗</button>
+        <button class="mini-btn na" onclick="miniToggle(this,'na')">N/A</button>
+      </div>
+    </div>`).join("");
+}
+
+function miniToggle(btn,val){
+  const row=btn.closest(".mini-toggles");
+  row.querySelectorAll(".mini-btn").forEach(b=>{b.classList.remove("active");});
+  btn.classList.add("active");
+}
+
+function onEquipResultChange(id){
+  const val=document.getElementById("ea-result-"+id).value;
+  const badge=document.getElementById("ea-badge-"+id);
+  const maintWrap=document.getElementById("ea-maint-wrap-"+id);
+  if(val==="pass"){badge.innerHTML='<span class="badge-pass">✓ Cleared</span>';maintWrap.style.display="none";}
+  else if(val==="conditional"){badge.innerHTML='<span class="badge-fail" style="background:rgba(245,158,11,0.15);color:#F59E0B;border-color:rgba(245,158,11,0.3)">⚠ Conditional</span>';maintWrap.style.display="block";}
+  else if(val==="oos"){badge.innerHTML='<span class="badge-fail">✗ Out of Service</span>';maintWrap.style.display="block";}
+  else{badge.innerHTML="";maintWrap.style.display="block";}
+  updateEquipAuditPill();
+}
+
+function updateEquipAuditPill(){
+  const cards=document.querySelectorAll(".audit-card");
+  const pill=document.getElementById("pill-equip-audit");
+  if(!cards.length){pill.className="status-pill";return;}
+  let oos=0,total=cards.length;
+  cards.forEach(c=>{const id=c.id.replace("equip-audit-","");const r=document.getElementById("ea-result-"+id);if(r&&r.value==="oos")oos++;});
+  if(oos>0){pill.className="status-pill show issues";pill.textContent=`⚠ ${oos} OOS Unit(s)`;}
+  else{pill.className="status-pill show ok";pill.textContent=`${total} Audited`;}
+}
+
+// ════════════════════════════════════════════════════
+// PPE CONTACTS
+// ════════════════════════════════════════════════════
+function addPpePerson(){
+  const id = ++ppeCount;
+  const container = document.getElementById("ppeContainer");
+  const card = document.createElement("div");
+  card.className = "person-card"; card.id = "ppe-person-"+id;
+
+  card.innerHTML = `
+    <div class="person-card-header">
+      <div class="person-num">${id}</div>
+      <div class="person-name-display" id="ppe-name-disp-${id}">Worker ${id}</div>
+      <button class="remove-card-btn" onclick="removeCard('ppe-person-${id}')">✕</button>
+    </div>
+    <div class="person-card-body">
+      <div class="audit-grid three">
+        <div class="audit-field">
+          <label>Worker Name</label>
+          <input type="text" id="ppe-name-${id}" placeholder="Full name" oninput="document.getElementById('ppe-name-disp-${id}').textContent=this.value||'Worker ${id}'">
+        </div>
+        <div class="audit-field">
+          <label>Company / Sub</label>
+          <input type="text" id="ppe-company-${id}" placeholder="Company name">
+        </div>
+        <div class="audit-field">
+          <label>Contact Time</label>
+          <input type="time" id="ppe-time-${id}">
+        </div>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-field">
+          <label>Current Task</label>
+          <input type="text" id="ppe-task-${id}" placeholder="e.g. Pile driving, racking install">
+        </div>
+        <div class="audit-field">
+          <label>Work Area / Zone</label>
+          <input type="text" id="ppe-area-${id}" placeholder="e.g. Row 12 North, Trench B">
+        </div>
+      </div>
+      <div style="margin-top:4px;">
+        <div class="equip-checks-title">PPE Compliance Check</div>
+        <div class="person-ppe-checks">
+          ${PPE_ITEMS.map((item,i)=>`
+            <div class="ppe-item">
+              <div class="ppe-item-label">${item}</div>
+              <div class="ppe-result-toggle">
+                <button class="ppe-btn ok" onclick="ppeToggle(this,'ok')">✓</button>
+                <button class="ppe-btn no" onclick="ppeToggle(this,'no')">✗</button>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>
+      <div class="audit-field">
+        <label>Corrective Action / Notes</label>
+        <textarea id="ppe-notes-${id}" placeholder="Document any PPE deficiencies, corrective actions taken, or other observations…"></textarea>
+      </div>
+    </div>`;
+
+  container.appendChild(card);
+  const n=new Date();
+  document.getElementById("ppe-time-"+id).value=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  updatePpePill();
+}
+
+function ppeToggle(btn,val){
+  const row=btn.closest(".ppe-result-toggle");
+  row.querySelectorAll(".ppe-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  updatePpePill();
+}
+
+function updatePpePill(){
+  const contacts=document.querySelectorAll(".person-card").length;
+  const distribs=document.querySelectorAll(".distrib-card").length;
+  const pill=document.getElementById("pill-ppe");
+  if(!contacts && !distribs){pill.className="status-pill";return;}
+  let fails=document.querySelectorAll(".ppe-btn.no.active").length;
+  let parts=[];
+  if(contacts) parts.push(contacts+" Checked");
+  if(distribs) parts.push(distribs+" Issued");
+  if(fails>0){pill.className="status-pill show issues";pill.textContent=`⚠ ${fails} Issue(s) · `+parts.join(" · ");}
+  else{pill.className="status-pill show ok";pill.textContent=parts.join(" · ");}
+}
+
+// ════════════════════════════════════════════════════
+// PPE TAB SWITCHER
+// ════════════════════════════════════════════════════
+function switchPpeTab(panel, btn){
+  const sec = document.getElementById("sec-ppe");
+  sec.querySelectorAll(".ppe-tab").forEach(t=>t.classList.remove("active"));
+  sec.querySelectorAll(".ppe-tab-panel").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("ppe-panel-"+panel).classList.add("active");
+}
+
+// ════════════════════════════════════════════════════
+// PPE DISTRIBUTION LOG
+// ════════════════════════════════════════════════════
+const PPE_DIST_TYPES = [
+  "Hard Hat",
+  "Safety Glasses / Goggles",
+  "Hi-Vis Vest",
+  "Steel-Toe Boots",
+  "Hearing Protection",
+  "Leather Work Gloves",
+  "Cut-Resistant Gloves",
+  "Nitrile / Chemical Gloves",
+  "N95 / Dust Respirator",
+  "Half-Face Respirator",
+  "Face Shield",
+  "Safety Harness / Lanyard",
+  "Knee Pads",
+  "Sunscreen (SPF 30+)",
+  "Cooling Towel / Neck Wrap",
+  "Other (specify in notes)"
+];
+
+let distribCount = 0;
+
+function addDistribRecord(){
+  const id = ++distribCount;
+  const container = document.getElementById("distribContainer");
+  const card = document.createElement("div");
+  card.className = "distrib-card"; card.id = "distrib-"+id;
+
+  const typeOptions = PPE_DIST_TYPES.map(t=>`<option value="${t}">${t}</option>`).join("");
+  const n = new Date();
+  const timeVal = String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+
+  card.innerHTML = `
+    <div class="distrib-card-header">
+      <div>
+        <div class="audit-card-title" id="dist-title-${id}">Distribution Record #${id}</div>
+        <div class="audit-card-meta" id="dist-meta-${id}">Complete fields below</div>
+      </div>
+      <button class="remove-card-btn" onclick="removeCard('distrib-${id}');updateDistribTotal();">✕</button>
+    </div>
+    <div class="distrib-card-body">
+      <div class="audit-grid three">
+        <div class="audit-field">
+          <label>Recipient Name</label>
+          <input type="text" id="dist-name-${id}" placeholder="Worker full name"
+            oninput="updateDistTitle(${id})">
+        </div>
+        <div class="audit-field">
+          <label>Company / Sub</label>
+          <input type="text" id="dist-company-${id}" placeholder="Company name">
+        </div>
+        <div class="audit-field">
+          <label>Time Issued</label>
+          <input type="time" id="dist-time-${id}" value="${timeVal}">
+        </div>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-field">
+          <label>PPE Type Issued</label>
+          <select id="dist-type-${id}" onchange="updateDistTitle(${id});updateDistribTotal();">
+            <option value="">— Select PPE Type —</option>
+            ${typeOptions}
+          </select>
+        </div>
+        <div class="audit-field">
+          <label>Quantity Issued</label>
+          <input type="number" id="dist-qty-${id}" placeholder="Qty" min="1" value="1"
+            oninput="updateDistribTotal()" style="background:var(--navy-lt);border:1px solid var(--border);color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:14px;padding:7px 12px;outline:none;border-radius:3px;width:100%;">
+        </div>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-field">
+          <label>Worker's Task</label>
+          <input type="text" id="dist-task-${id}" placeholder="e.g. Pile driving, racking">
+        </div>
+        <div class="audit-field">
+          <label>Work Area / Zone</label>
+          <input type="text" id="dist-area-${id}" placeholder="e.g. Row 8 South, Trench C">
+        </div>
+      </div>
+      <div class="audit-field">
+        <label>Reason for Issuance</label>
+        <select id="dist-reason-${id}">
+          <option value="">— Select Reason —</option>
+          <option>Initial issue — new worker on site</option>
+          <option>Replacement — damaged or defective PPE</option>
+          <option>Replacement — lost or misplaced</option>
+          <option>Task-specific upgrade (e.g. added respirator)</option>
+          <option>Cal/OSHA heat illness — sunscreen / cooling gear</option>
+          <option>Corrective — worker observed without PPE</option>
+          <option>Other (see notes)</option>
+        </select>
+      </div>
+      <div class="audit-field">
+        <label>Notes</label>
+        <textarea id="dist-notes-${id}" placeholder="Any additional details, size, spec, or condition notes…" style="min-height:50px;"></textarea>
+      </div>
+      <!-- Acknowledgment checkbox -->
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--navy);border:1px solid var(--border);border-radius:3px;">
+        <input type="checkbox" id="dist-ack-${id}" style="width:16px;height:16px;accent-color:var(--red);cursor:pointer;">
+        <label for="dist-ack-${id}" style="font-size:12px;color:var(--muted);cursor:pointer;line-height:1.4;">
+          Worker acknowledged receipt and was instructed on proper use of issued PPE
+          <span style="color:var(--red);font-size:10px;font-style:italic;"> (29 CFR 1926.95(b))</span>
+        </label>
+      </div>
+    </div>`;
+
+  container.appendChild(card);
+  updateDistribTotal();
+}
+
+function updateDistTitle(id){
+  const name = document.getElementById("dist-name-"+id).value.trim();
+  const type = document.getElementById("dist-type-"+id).value;
+  const meta = document.getElementById("dist-meta-"+id);
+  if(name && type){ meta.textContent = name+" — "+type; }
+  else if(name){ meta.textContent = name; }
+  else if(type){ meta.textContent = type; }
+  else{ meta.textContent = "Complete fields below"; }
+}
+
+function updateDistribTotal(){
+  let total = 0;
+  document.querySelectorAll(".distrib-card").forEach(card => {
+    const id = card.id.replace("distrib-","");
+    const qty = parseInt(document.getElementById("dist-qty-"+id)?.value)||0;
+    const type = document.getElementById("dist-type-"+id)?.value;
+    if(type) total += qty;
+  });
+  document.getElementById("distribTotal").textContent = total;
+  updatePpePill();
+}
+
+// ════════════════════════════════════════════════════
+// HOUSEKEEPING AREAS
+// ════════════════════════════════════════════════════
+function addHkArea(){
+  const id = ++hkCount;
+  const container = document.getElementById("hkContainer");
+  const card = document.createElement("div");
+  card.className = "area-card"; card.id = "hk-area-"+id;
+
+  card.innerHTML = `
+    <div class="area-card-header">
+      <div class="person-num">${id}</div>
+      <div class="person-name-display" id="hk-name-disp-${id}" style="margin-left:8px;">Work Area ${id}</div>
+      <button class="remove-card-btn" onclick="removeCard('hk-area-${id}')">✕</button>
+    </div>
+    <div class="area-card-body">
+      <div class="audit-grid three">
+        <div class="audit-field">
+          <label>Work Area / Zone</label>
+          <input type="text" id="hk-area-name-${id}" placeholder="e.g. Trench B, Row 5–12" oninput="document.getElementById('hk-name-disp-${id}').textContent=this.value||'Work Area ${id}'">
+        </div>
+        <div class="audit-field">
+          <label>Active Task in Area</label>
+          <input type="text" id="hk-task-${id}" placeholder="e.g. Grading, Pile install">
+        </div>
+        <div class="audit-field">
+          <label>Inspection Time</label>
+          <input type="time" id="hk-time-${id}">
+        </div>
+      </div>
+      <div class="audit-field full">
+        <label>Responsible Crew / Foreman</label>
+        <input type="text" id="hk-crew-${id}" placeholder="Crew or foreman name">
+      </div>
+      <div style="margin-top:4px;">
+        <div class="equip-checks-title">Housekeeping Inspection Items</div>
+        <div class="hk-check-grid">
+          ${HK_CHECKS.map((item,i)=>`
+            <div class="hk-row">
+              <div class="hk-row-label">${item}</div>
+              <div class="mini-toggles">
+                <button class="mini-btn pass" onclick="miniToggle(this,'pass')">✓</button>
+                <button class="mini-btn fail" onclick="miniToggle(this,'fail')">✗</button>
+                <button class="mini-btn na" onclick="miniToggle(this,'na')">N/A</button>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>
+      <div class="audit-field">
+        <label>Corrective Actions / Notes</label>
+        <textarea id="hk-notes-${id}" placeholder="Describe any deficiencies identified and corrective actions taken or required…"></textarea>
+      </div>
+      <div class="photo-area">
+        <label class="photo-label-btn" for="hk-photo-${id}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Attach Area Photo(s)
+        </label>
+        <input class="photo-input" type="file" id="hk-photo-${id}" accept="image/*" multiple capture="environment" onchange="handlePhotos('hk-photo-${id}',this)">
+        <div class="photo-previews" id="previews-hk-photo-${id}"></div>
+      </div>
+    </div>`;
+
+  container.appendChild(card);
+  const n=new Date();
+  document.getElementById("hk-time-"+id).value=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  updateHkPill();
+}
+
+function updateHkPill(){
+  const cards=document.querySelectorAll(".area-card");
+  const pill=document.getElementById("pill-hk");
+  if(!cards.length){pill.className="status-pill";return;}
+  let fails=0;
+  document.querySelectorAll(".area-card .mini-btn.fail.active").forEach(()=>fails++);
+  if(fails>0){pill.className="status-pill show issues";pill.textContent=`⚠ ${fails} Issue(s)`;}
+  else{pill.className="status-pill show ok";pill.textContent=`${cards.length} Area(s) Checked`;}
+}
+
+// ════════════════════════════════════════════════════
+// SHARED UTILITIES
+// ════════════════════════════════════════════════════
+function removeCard(id){const el=document.getElementById(id);if(el)el.remove();updateEquipAuditPill();updatePpePill();updateHkPill();if(typeof updateDistribTotal==="function")updateDistribTotal();}
+function toggleSection(id){document.getElementById(id).classList.toggle("open");}
+
+function getTotalItems(){return sections.reduce((a,s)=>a+s.items.length,0);}
+function updateProgress(){
+  const total=getTotalItems(),done=Object.values(checkState).filter(v=>v).length,fails=Object.values(checkState).filter(v=>v==="fail").length;
+  document.getElementById("progressBar").style.width=Math.round(done/total*100)+"%";
+  document.getElementById("progressLabel").textContent=done+" / "+total;
+  document.getElementById("summary-text").textContent=done===total?(fails>0?`⚠ Complete — ${fails} issue(s) require corrective action`:"✓ All items inspected"):`${total-done} items remaining`;
+  document.getElementById("issues-text").textContent=fails>0?`${fails} FAIL item(s) — corrective notes required`:"";
+}
+function updatePill(sId){
+  const sec=sections.find(s=>s.id===sId);if(!sec)return;
+  const pill=document.getElementById("pill-"+sId);if(!pill)return;
+  const keys=sec.items.map((_,i)=>sId+"-"+i);
+  const ans=keys.filter(k=>checkState[k]),hasFail=keys.some(k=>checkState[k]==="fail");
+  if(!ans.length){pill.className="status-pill";return;}
+  if(hasFail){pill.className="status-pill show issues";pill.textContent="⚠ "+keys.filter(k=>checkState[k]==="fail").length+" Issue(s)";}
+  else if(ans.length===keys.length){pill.className="status-pill show ok";pill.textContent="✓ Complete";}
+  else{pill.className="status-pill show partial";pill.textContent=ans.length+"/"+keys.length;}
+}
+
+// SIGNATURE
+const canvas=document.getElementById("sigCanvas"),ctx=canvas.getContext("2d");let signing=false;
+function resizeCanvas(){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=r.width*dpr;canvas.height=r.height*dpr;ctx.scale(dpr,dpr);ctx.strokeStyle="#C0272D";ctx.lineWidth=2;ctx.lineCap="round";ctx.lineJoin="round";}
+window.addEventListener("resize",resizeCanvas);resizeCanvas();
+function getPos(e){const r=canvas.getBoundingClientRect(),s=e.touches?e.touches[0]:e;return{x:s.clientX-r.left,y:s.clientY-r.top};}
+canvas.addEventListener("mousedown",e=>{signing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+canvas.addEventListener("mousemove",e=>{if(!signing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();document.getElementById("sigPlaceholder").style.display="none";});
+canvas.addEventListener("mouseup",()=>signing=false);canvas.addEventListener("mouseleave",()=>signing=false);
+canvas.addEventListener("touchstart",e=>{e.preventDefault();signing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
+canvas.addEventListener("touchmove",e=>{e.preventDefault();if(!signing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();document.getElementById("sigPlaceholder").style.display="none";},{passive:false});
+canvas.addEventListener("touchend",()=>signing=false);
+function clearSig(){ctx.clearRect(0,0,canvas.width,canvas.height);document.getElementById("sigPlaceholder").style.display="";}
+
+// CLOCK + DATE
+function updateClock(){const n=new Date();document.getElementById("liveDate").textContent=n.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});document.getElementById("liveTime").textContent=n.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+setInterval(updateClock,1000);updateClock();
+document.getElementById("insp-date").valueAsDate=new Date();
+const _n=new Date();document.getElementById("shift-start").value=String(_n.getHours()).padStart(2,"0")+":"+String(_n.getMinutes()).padStart(2,"0");
+
+// GPS + WEATHER
+const WX_ICONS={0:"☀️",1:"☀️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌧️",61:"🌧️",63:"🌧️",65:"🌧️",71:"🌨️",73:"🌨️",75:"❄️",80:"🌦️",81:"🌧️",82:"⛈️",95:"⛈️",96:"⛈️",99:"⛈️"};
+const WX_DESC={0:"Clear",1:"Mainly Clear",2:"Partly Cloudy",3:"Overcast",45:"Fog",48:"Icy Fog",51:"Light Drizzle",53:"Drizzle",55:"Heavy Drizzle",61:"Light Rain",63:"Rain",65:"Heavy Rain",71:"Light Snow",73:"Snow",75:"Heavy Snow",80:"Rain Showers",81:"Heavy Showers",82:"Violent Showers",95:"Thunderstorm",96:"Thunderstorm+Hail",99:"Severe Thunderstorm"};
+
+async function fetchWeather(lat,lon){
+  try{
+    let city=lat.toFixed(4)+", "+lon.toFixed(4);
+    try{const gr=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`);const gd=await gr.json();const a=gd.address||{};city=a.city||a.town||a.county||a.state||city;}catch(e){}
+    const wr=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weathercode,windspeed_10m,relativehumidity_2m&temperature_unit=fahrenheit&windspeed_unit=mph&timezone=auto`);
+    const wd=await wr.json();const c=wd.current;if(!c)throw new Error();
+    const tempF=Math.round(c.temperature_2m),code=c.weathercode,wind=Math.round(c.windspeed_10m),humid=Math.round(c.relativehumidity_2m);
+    const icon=WX_ICONS[code]||"🌡️",desc=WX_DESC[code]||"Unknown";
+    document.getElementById("weather").value=`${icon} ${desc} | ${tempF}°F | Wind ${wind} mph | Humidity ${humid}% | ${city}`;
+    document.getElementById("weatherBadge").innerHTML=`<span>${icon}</span><span>${tempF}°F · ${desc}</span>`;
+    document.getElementById("weatherFieldStatus").textContent="✓ Auto-populated from GPS ("+lat.toFixed(4)+", "+lon.toFixed(4)+")";
+    document.getElementById("weatherFieldStatus").className="weather-status ok";
+    if(tempF>=95){document.getElementById("heatAlert").classList.add("show");const hc=document.getElementById("sec-heatillness");if(hc&&!hc.classList.contains("open"))hc.classList.add("open");}
+  }catch(e){
+    document.getElementById("weather").removeAttribute("readonly");document.getElementById("weather").placeholder="Enter weather manually";
+    document.getElementById("weatherBadge").innerHTML="<span>⚠</span><span>Enter manually</span>";
+    document.getElementById("weatherFieldStatus").textContent="Auto-population unavailable — enter manually";
+    document.getElementById("weatherFieldStatus").className="weather-status err";
+  }
+}
+
+function initGPS(){
+  const gpsEl=document.getElementById("gps-location"),gpsStatus=document.getElementById("gpsStatus");
+  if(!navigator.geolocation){gpsEl.value="GPS not available";gpsStatus.textContent="GPS not supported";gpsStatus.className="weather-status err";document.getElementById("weather").removeAttribute("readonly");document.getElementById("weather").placeholder="Enter weather manually";document.getElementById("weatherBadge").innerHTML="<span>⚠</span><span>No GPS</span>";return;}
+  navigator.geolocation.getCurrentPosition(
+    pos=>{const{latitude:lat,longitude:lon,accuracy:acc}=pos.coords;gpsEl.value=lat.toFixed(5)+", "+lon.toFixed(5)+" (±"+Math.round(acc)+"m)";gpsStatus.textContent="✓ GPS acquired (±"+Math.round(acc)+"m)";gpsStatus.className="weather-status ok";document.getElementById("wBadgeTxt").textContent="Fetching weather…";fetchWeather(lat,lon);},
+    ()=>{gpsEl.value="Location access denied";gpsStatus.textContent="GPS denied — enter manually";gpsStatus.className="weather-status err";document.getElementById("weather").removeAttribute("readonly");document.getElementById("weather").placeholder="Enter weather manually";document.getElementById("weatherBadge").innerHTML="<span>⚠</span><span>Denied</span>";},
+    {enableHighAccuracy:true,timeout:12000,maximumAge:0}
+  );
+}
+
+// SUBMIT
+function submitForm(){
+  const insp=document.getElementById("inspector").value.trim();
+  if(!insp){alert("Please enter the Inspector Name before submitting.");document.getElementById("inspector").focus();return;}
+  let missingNote=false;
+  Object.entries(checkState).filter(([,v])=>v==="fail").forEach(([k])=>{const note=document.getElementById("note-"+k);if(!note||!note.value.trim())missingNote=true;});
+  if(missingNote){alert("All FAIL items require a corrective action note. Please document all flagged items.");return;}
+  document.getElementById("successModal").classList.add("show");
+}
+function resetForm(){document.getElementById("successModal").classList.remove("show");location.reload();}
+
+// INIT
+renderSections();
+updateProgress();
+initGPS();
+// Add one default record for each dynamic section
+addEquipAudit();
+addPpePerson();
+addHkArea();
+</script>
+</body>
+</html>
